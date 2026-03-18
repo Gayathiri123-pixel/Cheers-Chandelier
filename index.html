@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday Invite Builder 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Dancing+Script:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --pink:#f472b6; --pink-deep:#db2777; --gold:#d4a843;
+      --t1:#db2777; --t2:#d4a843; --t3:#fce7f3; --t4:#4a2040;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Montserrat',sans-serif;background:#f8f4ff;min-height:100vh;}
+
+    .app{display:grid;grid-template-columns:360px 1fr;min-height:100vh;}
+
+    /* EDITOR */
+    .editor{background:#1a1025;color:#e8d5f5;overflow-y:auto;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
+    .editor-header{background:linear-gradient(135deg,#2d1b4e,#1a1025);padding:24px 28px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .editor-header h1{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;margin-bottom:4px;}
+    .editor-header p{font-size:0.78rem;color:#a78bca;}
+    .editor-body{padding:24px 28px;flex:1;overflow-y:auto;}
+
+    .section-label{font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:#a78bca;margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
+    .section-label::after{content:'';flex:1;height:1px;background:rgba(167,139,202,0.25);}
+
+    .field{margin-bottom:14px;}
+    .field label{display:block;font-size:0.75rem;color:#c4a8e8;margin-bottom:5px;font-weight:600;letter-spacing:0.5px;}
+    .field input,.field select,.field textarea{width:100%;padding:10px 14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;color:#fff;font-family:'Montserrat',sans-serif;font-size:0.85rem;outline:none;transition:border-color 0.2s;}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:#a78bca;background:rgba(255,255,255,0.1);}
+    .field textarea{resize:vertical;min-height:70px;}
+    .field select option{background:#2d1b4e;color:#fff;}
+
+    .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .theme-btn{border:2px solid transparent;border-radius:10px;padding:8px 6px;cursor:pointer;font-size:0.7rem;font-weight:600;transition:all 0.2s;text-align:center;background:rgba(255,255,255,0.06);color:#e8d5f5;}
+    .theme-btn:hover{border-color:#a78bca;}
+    .theme-btn.active{border-color:#f472b6;background:rgba(244,114,182,0.15);}
+    .theme-dot{width:28px;height:28px;border-radius:50%;margin:0 auto 4px;}
+
+    .font-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .font-btn{border:2px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px 8px;cursor:pointer;background:rgba(255,255,255,0.05);color:#e8d5f5;font-size:0.85rem;transition:all 0.2s;text-align:center;}
+    .font-btn:hover{border-color:#a78bca;}
+    .font-btn.active{border-color:#f472b6;background:rgba(244,114,182,0.15);}
+
+    .copy-btn{width:100%;padding:14px;background:linear-gradient(135deg,#db2777,#d4a843);color:#fff;border:none;border-radius:12px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;margin-top:20px;letter-spacing:0.5px;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 16px rgba(219,39,119,0.35);}
+    .copy-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(219,39,119,0.45);}
+    .copy-btn.copied{background:linear-gradient(135deg,#059669,#10b981);}
+
+    /* PREVIEW */
+    .preview{overflow-y:auto;background:#f0e8ff;}
+    .preview-bar{background:#fff;padding:12px 24px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8d5f5;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+    .preview-bar span{font-size:0.75rem;color:#9d6b8a;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+    .dot{width:10px;height:10px;border-radius:50%;}
+    .dot.red{background:#ff5f57;}.dot.yellow{background:#febc2e;}.dot.green{background:#28c840;}
+
+    /* INVITE CARD */
+    #invite{max-width:680px;margin:30px auto;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.15);background:var(--t3);}
+
+    .inv-hero{background:linear-gradient(160deg,var(--t1) 0%,var(--t2) 100%);padding:60px 40px 50px;text-align:center;position:relative;overflow:hidden;}
+    .inv-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(255,255,255,0.15),transparent);}
+    .inv-hero-emoji{font-size:3.5rem;display:block;margin-bottom:12px;animation:bounce 2s ease-in-out infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+    .inv-sub{font-size:0.95rem;color:rgba(255,255,255,0.85);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+    .inv-name{font-size:clamp(2.5rem,7vw,4.5rem);font-weight:700;color:#fff;line-height:1.05;margin-bottom:8px;text-shadow:0 2px 20px rgba(0,0,0,0.2);}
+    .inv-age{font-size:1.4rem;color:rgba(255,255,255,0.9);margin-bottom:16px;}
+    .inv-tagline{font-size:1rem;color:rgba(255,255,255,0.8);font-style:italic;max-width:400px;margin:0 auto;}
+
+    .inv-body{padding:40px;background:var(--t3);}
+
+    .inv-details{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:32px;}
+    .inv-detail{background:#fff;border-radius:16px;padding:20px 16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.06);border-top:3px solid var(--t1);}
+    .inv-detail-icon{font-size:1.8rem;margin-bottom:8px;}
+    .inv-detail-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--t2);font-weight:600;margin-bottom:4px;}
+    .inv-detail-val{font-size:0.95rem;color:var(--t4);font-weight:600;line-height:1.4;}
+
+    .inv-countdown{background:#fff;border-radius:16px;padding:28px 20px;text-align:center;margin-bottom:32px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+    .inv-countdown-label{font-size:0.8rem;text-transform:uppercase;letter-spacing:2px;color:var(--t2);font-weight:600;margin-bottom:20px;}
+    .cd-grid{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+    .cd-box{background:linear-gradient(135deg,var(--t1),var(--t2));border-radius:12px;padding:14px 16px;min-width:65px;}
+    .cd-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:#fff;line-height:1;}
+    .cd-unit{font-size:0.62rem;color:rgba(255,255,255,0.8);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;}
+
+    .inv-rsvp{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+    .inv-rsvp h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--t4);text-align:center;margin-bottom:6px;}
+    .inv-rsvp p{text-align:center;font-size:0.85rem;color:#9d6b8a;margin-bottom:20px;font-style:italic;}
+    .rsvp-fields{display:flex;flex-direction:column;gap:12px;}
+    .rsvp-fields input,.rsvp-fields select{width:100%;padding:12px 16px;border:1.5px solid rgba(0,0,0,0.1);border-radius:10px;font-family:'Montserrat',sans-serif;font-size:0.9rem;color:var(--t4);background:#fafafa;outline:none;transition:border-color 0.2s;}
+    .rsvp-fields input:focus,.rsvp-fields select:focus{border-color:var(--t1);}
+    .rsvp-submit{width:100%;padding:14px;background:linear-gradient(135deg,var(--t1),var(--t2));color:#fff;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:0.95rem;cursor:pointer;margin-top:4px;transition:transform 0.2s;box-shadow:0 4px 16px rgba(0,0,0,0.15);}
+    .rsvp-submit:hover{transform:translateY(-2px);}
+    .rsvp-success{display:none;text-align:center;padding:16px;background:linear-gradient(135deg,#fce7f3,#fef9ee);border-radius:10px;margin-top:12px;font-style:italic;color:var(--t1);font-size:0.95rem;}
+    .rsvp-success.show{display:block;}
+    .guest-list-wrap{margin-top:20px;display:none;}
+    .guest-list-wrap.show{display:block;}
+    .guest-list-wrap h4{font-size:0.8rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--t2);font-weight:600;margin-bottom:10px;}
+    .guest-item{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f9f9f9;border-radius:8px;margin-bottom:6px;font-size:0.88rem;color:var(--t4);}
+    .badge{margin-left:auto;font-size:0.72rem;padding:3px 10px;border-radius:20px;font-weight:600;}
+    .badge.yes{background:#d1fae5;color:#065f46;}
+    .badge.no{background:#fee2e2;color:#991b1b;}
+
+    .inv-footer{text-align:center;padding:24px;background:linear-gradient(135deg,var(--t1),var(--t2));color:rgba(255,255,255,0.85);font-size:0.85rem;font-style:italic;}
+
+    @media(max-width:768px){.app{grid-template-columns:1fr;}.editor{position:relative;height:auto;}#invite{margin:16px;}.inv-details{grid-template-columns:1fr 1fr;}}
+    @media(max-width:480px){.inv-hero{padding:40px 20px;}.inv-body{padding:24px 16px;}.inv-details{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- EDITOR -->
+  <aside class="editor">
+    <div class="editor-header">
+      <h1>🎂 Invite Builder</h1>
+      <p>Customise your birthday invitation live</p>
+    </div>
+    <div class="editor-body">
+
+      <div class="section-label">👤 Personal Details</div>
+      <div class="field"><label>Birthday Person's Name</label><input id="inp-name" type="text" value="Sarah" placeholder="e.g. Sarah"/></div>
+      <div class="field"><label>Age / Milestone</label><input id="inp-age" type="text" value="Turning 21 ✨" placeholder="e.g. Turning 21 ✨"/></div>
+      <div class="field"><label>Tagline / Message</label><textarea id="inp-tagline">Join us for an evening of joy, laughter & unforgettable memories</textarea></div>
+      <div class="field"><label>Hero Emoji</label><input id="inp-emoji" type="text" value="👑" placeholder="👑"/></div>
+
+      <div class="section-label">📅 Event Details</div>
+      <div class="field"><label>Date</label><input id="inp-date" type="date" value="2025-06-15"/></div>
+      <div class="field"><label>Time</label><input id="inp-time" type="time" value="19:00"/></div>
+      <div class="field"><label>Venue Name</label><input id="inp-venue" type="text" value="The Grand Ballroom" placeholder="Venue name"/></div>
+      <div class="field"><label>Venue Location</label><input id="inp-location" type="text" value="Singapore" placeholder="City / Address"/></div>
+      <div class="field"><label>Dress Code</label><input id="inp-dress" type="text" value="Pink & Gold Semi-Formal" placeholder="e.g. Smart Casual"/></div>
+      <div class="field"><label>RSVP Deadline</label><input id="inp-rsvp-date" type="date" value="2025-06-01"/></div>
+
+      <div class="section-label">🎨 Colour Theme</div>
+      <div class="theme-grid">
+        <button class="theme-btn active" onclick="setTheme('pink')" id="theme-pink"><div class="theme-dot" style="background:linear-gradient(135deg,#db2777,#d4a843)"></div>Pink & Gold</button>
+        <button class="theme-btn" onclick="setTheme('purple')" id="theme-purple"><div class="theme-dot" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"></div>Purple Dream</button>
+        <button class="theme-btn" onclick="setTheme('blue')" id="theme-blue"><div class="theme-dot" style="background:linear-gradient(135deg,#1d4ed8,#38bdf8)"></div>Ocean Blue</button>
+        <button class="theme-btn" onclick="setTheme('green')" id="theme-green"><div class="theme-dot" style="background:linear-gradient(135deg,#059669,#34d399)"></div>Garden Green</button>
+        <button class="theme-btn" onclick="setTheme('red')" id="theme-red"><div class="theme-dot" style="background:linear-gradient(135deg,#dc2626,#f59e0b)"></div>Red & Gold</button>
+        <button class="theme-btn" onclick="setTheme('dark')" id="theme-dark"><div class="theme-dot" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed)"></div>Midnight</button>
+      </div>
+
+      <div class="section-label">✍️ Font Style</div>
+      <div class="font-grid">
+        <button class="font-btn active" onclick="setFont('playfair')" id="font-playfair" style="font-family:'Playfair Display',serif">Playfair</button>
+        <button class="font-btn" onclick="setFont('dancing')" id="font-dancing" style="font-family:'Dancing Script',cursive">Dancing</button>
+        <button class="font-btn" onclick="setFont('cormorant')" id="font-cormorant" style="font-family:'Cormorant Garamond',serif">Cormorant</button>
+        <button class="font-btn" onclick="setFont('montserrat')" id="font-montserrat" style="font-family:'Montserrat',sans-serif">Montserrat</button>
+      </div>
+
+      <button class="copy-btn" id="copy-btn" onclick="copyHTML()">📋 Copy Invite HTML to Clipboard</button>
+    </div>
+  </aside>
+
+  <!-- PREVIEW -->
+  <main class="preview">
+    <div class="preview-bar">
+      <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+      <span style="margin-left:8px">✨ Live Preview — changes appear instantly!</span>
+    </div>
+
+    <div id="invite">
+      <div class="inv-hero">
+        <span class="inv-hero-emoji" id="prev-emoji">👑</span>
+        <p class="inv-sub">You are cordially invited to celebrate</p>
+        <h1 class="inv-name" id="prev-name">Sarah's Birthday</h1>
+        <p class="inv-age" id="prev-age">Turning 21 ✨</p>
+        <p class="inv-tagline" id="prev-tagline">Join us for an evening of joy, laughter & unforgettable memories</p>
+      </div>
+
+      <div class="inv-body">
+        <div class="inv-details">
+          <div class="inv-detail"><div class="inv-detail-icon">📅</div><div class="inv-detail-label">Date</div><div class="inv-detail-val" id="prev-date">Sunday, 15 June 2025</div></div>
+          <div class="inv-detail"><div class="inv-detail-icon">⏰</div><div class="inv-detail-label">Time</div><div class="inv-detail-val" id="prev-time">7:00 PM onwards</div></div>
+          <div class="inv-detail"><div class="inv-detail-icon">📍</div><div class="inv-detail-label">Venue</div><div class="inv-detail-val" id="prev-venue">The Grand Ballroom<br/>Singapore</div></div>
+          <div class="inv-detail"><div class="inv-detail-icon">👗</div><div class="inv-detail-label">Dress Code</div><div class="inv-detail-val" id="prev-dress">Pink & Gold Semi-Formal</div></div>
+        </div>
+
+        <div class="inv-countdown">
+          <div class="inv-countdown-label">🎉 Counting down to the big day</div>
+          <div class="cd-grid">
+            <div class="cd-box"><div class="cd-num" id="cd-d">--</div><div class="cd-unit">Days</div></div>
+            <div class="cd-box"><div class="cd-num" id="cd-h">--</div><div class="cd-unit">Hours</div></div>
+            <div class="cd-box"><div class="cd-num" id="cd-m">--</div><div class="cd-unit">Mins</div></div>
+            <div class="cd-box"><div class="cd-num" id="cd-s">--</div><div class="cd-unit">Secs</div></div>
+          </div>
+        </div>
+
+        <div class="inv-rsvp">
+          <h3>💌 Will You Be There?</h3>
+          <p id="prev-rsvp-deadline">Kindly RSVP by 1 June 2025</p>
+          <div class="rsvp-fields">
+            <input type="text" placeholder="Your name" id="rsvp-name"/>
+            <select id="rsvp-attend">
+              <option value="">-- Are you attending? --</option>
+              <option value="yes">🎉 Yes, I'll be there!</option>
+              <option value="no">😢 Sorry, can't make it</option>
+            </select>
+            <input type="text" placeholder="Leave a birthday wish (optional)" id="rsvp-wish"/>
+            <button class="rsvp-submit" onclick="submitRsvp()">Send RSVP 💌</button>
+          </div>
+          <div class="rsvp-success" id="rsvp-success"></div>
+          <div class="guest-list-wrap" id="guest-wrap">
+            <h4>🎈 Who's Coming</h4>
+            <div id="guest-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-footer">Made with ♥ for <span id="footer-name">Sarah</span>'s special day 🌸</div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // THEMES
+  const themes = {
+    pink:  {t1:'#db2777',t2:'#d4a843',t3:'#fce7f3',t4:'#4a2040'},
+    purple:{t1:'#7c3aed',t2:'#a78bfa',t3:'#ede9fe',t4:'#2e1065'},
+    blue:  {t1:'#1d4ed8',t2:'#38bdf8',t3:'#dbeafe',t4:'#1e3a5f'},
+    green: {t1:'#059669',t2:'#34d399',t3:'#d1fae5',t4:'#064e3b'},
+    red:   {t1:'#dc2626',t2:'#f59e0b',t3:'#fee2e2',t4:'#450a0a'},
+    dark:  {t1:'#1e1b4b',t2:'#7c3aed',t3:'#ede9fe',t4:'#1e1b4b'},
+  };
+  function setTheme(name){
+    const t=themes[name],r=document.documentElement.style;
+    r.setProperty('--t1',t.t1);r.setProperty('--t2',t.t2);
+    r.setProperty('--t3',t.t3);r.setProperty('--t4',t.t4);
+    document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('theme-'+name).classList.add('active');
+  }
+
+  // FONTS
+  const fonts={playfair:"'Playfair Display',serif",dancing:"'Dancing Script',cursive",cormorant:"'Cormorant Garamond',serif",montserrat:"'Montserrat',sans-serif"};
+  function setFont(name){
+    const f=fonts[name];
+    ['prev-name','prev-age','prev-sub'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.fontFamily=f;});
+    document.querySelectorAll('.font-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('font-'+name).classList.add('active');
+  }
+
+  // HELPERS
+  function fmt(date){if(!date)return'';const d=new Date(date+'T00:00:00');return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+  function fmtTime(t){if(!t)return'';const[h,m]=t.split(':');const hr=parseInt(h);return`${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'} onwards`;}
+  function fmtDeadline(date){if(!date)return'';const d=new Date(date+'T00:00:00');return'Kindly RSVP by '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+
+  // LIVE BINDINGS
+  document.getElementById('inp-name').addEventListener('input',e=>{
+    document.getElementById('prev-name').textContent=e.target.value+"'s Birthday";
+    document.getElementById('footer-name').textContent=e.target.value;
+  });
+  document.getElementById('inp-age').addEventListener('input',e=>document.getElementById('prev-age').textContent=e.target.value);
+  document.getElementById('inp-tagline').addEventListener('input',e=>document.getElementById('prev-tagline').textContent=e.target.value);
+  document.getElementById('inp-emoji').addEventListener('input',e=>document.getElementById('prev-emoji').textContent=e.target.value);
+  document.getElementById('inp-date').addEventListener('input',e=>{document.getElementById('prev-date').textContent=fmt(e.target.value);updateCountdown();});
+  document.getElementById('inp-time').addEventListener('input',e=>{document.getElementById('prev-time').textContent=fmtTime(e.target.value);updateCountdown();});
+  document.getElementById('inp-venue').addEventListener('input',e=>document.getElementById('prev-venue').innerHTML=e.target.value+'<br/>'+document.getElementById('inp-location').value);
+  document.getElementById('inp-location').addEventListener('input',e=>document.getElementById('prev-venue').innerHTML=document.getElementById('inp-venue').value+'<br/>'+e.target.value);
+  document.getElementById('inp-dress').addEventListener('input',e=>document.getElementById('prev-dress').textContent=e.target.value);
+  document.getElementById('inp-rsvp-date').addEventListener('input',e=>document.getElementById('prev-rsvp-deadline').textContent=fmtDeadline(e.target.value));
+
+  // COUNTDOWN
+  function updateCountdown(){
+    const dateVal=document.getElementById('inp-date').value;
+    const timeVal=document.getElementById('inp-time').value||'19:00';
+    if(!dateVal)return;
+    const target=new Date(`${dateVal}T${timeVal}:00`);
+    const diff=target-new Date();
+    if(diff<=0){['d','h','m','s'].forEach(u=>document.getElementById('cd-'+u).textContent='00');return;}
+    document.getElementById('cd-d').textContent=String(Math.floor(diff/86400000)).padStart(2,'0');
+    document.getElementById('cd-h').textContent=String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+    document.getElementById('cd-m').textContent=String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+    document.getElementById('cd-s').textContent=String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown,1000);
+
+  // RSVP
+  function submitRsvp(){
+    const name=document.getElementById('rsvp-name').value.trim();
+    const attend=document.getElementById('rsvp-attend').value;
+    const wish=document.getElementById('rsvp-wish').value.trim();
+    if(!name||!attend){alert('Please fill in your name and attendance!');return;}
+    const suc=document.getElementById('rsvp-success');
+    suc.textContent=attend==='yes'?`🎊 Yay! Can't wait to see you, ${name}!`:`💌 Thanks ${name}, you'll be missed!`;
+    suc.classList.add('show');
+    setTimeout(()=>suc.classList.remove('show'),4000);
+    document.getElementById('rsvp-name').value='';
+    document.getElementById('rsvp-attend').value='';
+    document.getElementById('rsvp-wish').value='';
+    document.getElementById('guest-wrap').classList.add('show');
+    const item=document.createElement('div');
+    item.className='guest-item';
+    item.innerHTML=`🌸 <span>${name}</span>${wish?`<em style="color:#9d6b8a;font-size:0.82em"> — "${wish}"</em>`:''}<span class="badge ${attend}">${attend==='yes'?'Coming!':'Can\'t make it'}</span>`;
+    document.getElementById('guest-list').appendChild(item);
+  }
+
+  // COPY HTML
+  function copyHTML(){
+    const html=document.getElementById('invite').outerHTML;
+    navigator.clipboard.writeText(html).then(()=>{
+      const btn=document.getElementById('copy-btn');
+      btn.textContent='✅ Copied! Paste into your index.html';
+      btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent='📋 Copy Invite HTML to Clipboard';btn.classList.remove('copied');},3000);
+    });
+  }
+
+  setTheme('pink');setFont('playfair');
+</script>
+</body>
+</html>
